@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { progress } from './progress.js';
 
 const api = async (path, options = {}) => {
   const res = await fetch(`/api${path}`, {
@@ -63,8 +64,7 @@ export default function App() {
   const toggle = (id) => run(async () => { await api(`/missions/${id}`, { method: 'PATCH' }); load(); });
   const remove = (id) => run(async () => { await api(`/missions/${id}`, { method: 'DELETE' }); load(); });
 
-  const done = missions.filter((m) => m.done).length;
-  const pct = missions.length ? Math.round((done / missions.length) * 100) : 0;
+  const { done, pct } = progress(missions);
 
   return (
     <main className="shell">

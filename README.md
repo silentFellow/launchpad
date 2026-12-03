@@ -26,3 +26,14 @@ Open http://localhost:8080. Stop with `docker compose down` (add `-v` to wipe th
 
 The backend waits for the Postgres healthcheck before it starts.
 Database credentials default to `launchpad`. Override them with `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB` in the environment.
+
+## CI/CD (Assignment 5)
+
+`.github/workflows/ci.yml` runs on push to `main`, on pull requests, and manually from the Actions tab:
+
+1. **Quality gate:** logs the run details and runs the frontend unit tests (`npm test`, Node's built-in test runner).
+2. **Build:** `vite build`, then uploads `dist` as the artifact `dist-<commit sha>`.
+3. **Compose smoke test:** starts the full stack and checks the frontend and `/api/health`.
+4. **Package:** downloads the artifact, builds `frontend/Dockerfile.ci` (nginx serving that `dist`) and the backend, and pushes both to Docker Hub tagged `<commit sha>` and `latest`. Skipped on pull requests.
+
+Needs the repository secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`.
